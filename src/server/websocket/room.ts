@@ -1,0 +1,152 @@
+import { Connection } from "./server";
+import questions from "../../../res/questions.json";
+
+export type RoomStatus =
+    | {
+          type: "start-screen";
+      }
+    | {
+          type: "result-screen";
+          question: string;
+          options: string[];
+          mainCharacter: { user: string; displayName: string; status: ClientStatus };
+      }
+    | {
+          type: "question";
+          question: string;
+          options: string[];
+          mainCharacter: { user: string; displayName: string };
+          resultTime: number;
+      };
+
+export type ClientStatus = number | "ready" | "not ready";
+
+export type RoomClientMsg =
+    { type: "press-continue" } | { type: "choose-option"; option: number } | { type: "skip-question" };
+export type RoomServerMsg = {
+    type: "room-info";
+    users: { user: string; displayName: string; status: ClientStatus }[];
+    roomId: string;
+    status: RoomStatus;
+};
+
+export class Room {
+    users = new Map<string, Connection>();
+    status: RoomStatus = { type: "start-screen" };
+
+    constructor(public id: string) {}
+
+    update(now: number) {
+        if (this.status.type == "question" && this.status.resultTime <= now) this.showResults();
+    }
+
+    onMessage(user: Connection, msg: RoomClientMsg) {
+        const type = msg.type;
+        switch (type) {
+            case "press-continue":
+                if (user.user != this.getHostPlayer().user) break;
+                this.newQuestion();
+                break;
+            case "choose-option":
+                this.setAnswer(user, msg);
+                break;
+            case "skip-question":
+                if (user.user != this.getHostPlayer().user) break;
+                if (this.status.type == "question") this.showResults();
+                break;
+            default:
+                new Error(type satisfies never);
+        }
+        console.log(user.displayName, msg);
+    }
+
+    newQuestion() {
+        for (const u of this.users.values()) u.status = "not ready";
+        const mainCharacter = [...this.users.values()][Math.floor(Math.random() * this.users.size)];
+        const q = { ...questions[Math.floor(Math.random() * questions.length)] };
+
+        const otherPlayers = [...this.users.values()].filter((u) => u.user != mainCharacter.user);
+        const guessingPlayer = otherPlayers[Math.floor(Math.random() * otherPlayers.length)];
+        q.question = q.question.replaceAll(/{GUESSING_PLAYER}/g, guessingPlayer.displayName);
+
+        this.status = {
+            type: "question",
+            question: q.question,
+            options: q.options,
+            mainCharacter: { user: mainCharacter.user, displayName: mainCharacter.displayName },
+            resultTime: Date.now() + 50 * 1000
+        };
+        this.broadcastRoomInfo();
+    }
+
+    setAnswer(user: Connection, msg: RoomClientMsg & { type: "choose-option" }) {
+        user.status = msg.option;
+        if ([...this.users.values()].some((u) => u.status == "not ready")) this.broadcastRoomInfo();
+        else this.showResults();
+    }
+
+    showResults() {
+        const currentStatus = this.status as RoomStatus & { type: "question" };
+        const currentMainCharacter = [...this.users.values()].find((u) => u.user == currentStatus.mainCharacter.user);
+        this.status = {
+            type: "result-screen",
+            question: currentStatus.question,
+            options: currentStatus.options,
+            mainCharacter: {
+                ...currentStatus.mainCharacter,
+                status: !currentMainCharacter ? "not ready" : currentMainCharacter.status
+            }
+        };
+        this.broadcastRoomInfo(true);
+    }
+
+    addUser(connection: Connection) {
+        this.users.set(connection.user, connection);
+        this.broadcastRoomInfo();
+    }
+
+    removeUser(connection: Connection) {
+        this.users.delete(connection.user);
+        this.broadcastRoomInfo();
+    }
+
+    getHostPlayer() {
+        return [...this.users.values()][0];
+    }
+
+    broadcastRoomInfo(showResults: true = false as true) {
+        const userList = [...this.users.values()].map((u) => ({
+            user: u.user,
+            displayName: u.displayName,
+            status: showResults ? u.status : u.status === "not ready" ? "not ready" : "ready"
+        }));
+        console.log("users", userList);
+
+        this.sendAll({ type: "room-info", users: userList, roomId: this.id, status: this.status });
+    }
+
+    isEmpty() {
+        return this.users.size == 0;
+    }
+
+    send(user: Connection, msg: RoomServerMsg) {
+        const msgString = typeof msg === "string" ? msg : JSON.stringify(msg);
+        user.socket.send(msgString);
+    }
+
+    sendAll(msg: RoomServerMsg) {
+        this.sendGroup([...this.users.values()], msg);
+    }
+
+    sendOthers(user: Connection, msg: RoomServerMsg) {
+        this.sendGroup(
+            [...this.users.values()].filter((u) => u.user != user.user),
+            msg
+        );
+    }
+
+    sendGroup(users: Connection[], msg: RoomServerMsg) {
+        const msgString = JSON.stringify(msg) as unknown as RoomServerMsg;
+        users.forEach((u) => this.send(u, msgString));
+    }
+}

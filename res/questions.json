@@ -1,0 +1,6 @@
+[
+    {
+        "question": "Glaubst du, dass {GUESSING_PLAYER} dir deine Haare so schneiden könnte, wie es dir gefällt?",
+        "options": ["Ja, klar", "Auf gar keinen Fall"]
+    }
+]

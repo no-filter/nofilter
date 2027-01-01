@@ -1,0 +1,58 @@
+[
+    {
+        "question": "Was ist dein Lieblingsgetränk?",
+        "options": ["Cola", "Fanta"]
+    },
+    {
+        "question": "Glaubst du, dass du mit viel Geld glücklicher wärst?",
+        "options": ["Ja", "Nein"]
+    },
+    {
+        "question": "Hast du zu mehr als 3 verschiedenen Personen im romantischen Sinn \"Ich liebe dich\" gesagt?",
+        "options": ["Ja", "Nein"]
+    },
+    {
+        "question": "Interessiert es dich wirklich, was andere von dir denken?",
+        "options": ["Ja", "Nein"]
+    },
+    {
+        "question": "Würdest du einen kleinen Zeh für 1 Million € abschneiden lassen?",
+        "options": ["Ja", "Nein"]
+    },
+    {
+        "question": "Glaubst du, dass das Finden der Liebe das Wichtigste im Leben ist?",
+        "options": ["Ja", "Nein"]
+    },
+    {
+        "question": "Gibt es irgendetwas in deinem Haus, von dem du nicht möchtest, dass deine Familie es nach deinem Tod findet?",
+        "options": ["Ja", "Nein"]
+    },
+    {
+        "question": "Wenn du etwas in deiner Vergangenheit anders machen könntest, würdest du es tun?",
+        "options": ["Ja", "Nein"]
+    },
+    {
+        "question": "Könntest du deinem Partner verzeihen, jemand anderen zu küssen, während ihr zusammen seid?",
+        "options": ["Ja", "Nein"]
+    },
+    {
+        "question": "Ist es in deinen Augen wichtig zu heiraten?",
+        "options": ["Ja", "Nein"]
+    },
+    {
+        "question": "Bist du noch mit einem deiner Ex-Partner auf Social Media befreundet?",
+        "options": ["Ja", "Nein"]
+    },
+    {
+        "question": "Hast du jemals etwas gemacht, wofür du dich wirklich schämst?",
+        "options": ["Ja", "Nein"]
+    },
+    {
+        "question": "Hast du dich jemals aufrichtig über das Unglück eines anderen Menschen gefreut?",
+        "options": ["Ja", "Nein"]
+    },
+    {
+        "question": "Glaubst du, dass {GUESSING_PLAYER} dir deine Haare so schneiden könnte, wie es dir gefällt?",
+        "options": ["Ja, klar", "Auf gar keinen Fall"]
+    }
+]

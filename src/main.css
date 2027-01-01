@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+}
+
+html,
+body,
+#app {
+    @apply h-full min-h-full bg-zinc-800 text-white;
+}
+
+* {
+    @apply border-zinc-400;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    @apply font-bold;
+}
+
+h1 {
+    @apply text-3xl;
+}
+
+h3 {
+    @apply text-xl;
+}
+
+a {
+    @apply underline text-blue-200;
+}
+
+button.primary {
+    @apply text-white bg-primary;
+}
+
+button {
+    @apply m-2 px-6 py-3
+    rounded-lg
+    bg-zinc-800
+    text-zinc-100
+    font-medium
+    border border-zinc-700
+    shadow-lg
+    transition-all duration-200
+    hover:bg-zinc-700
+    hover:border-zinc-500
+    hover:shadow-xl
+    active:scale-95
+    focus:outline-none
+    focus:ring-2
+    focus:ring-primary
+    focus:ring-offset-2
+    focus:ring-offset-zinc-950
+    disabled:opacity-40
+    disabled:cursor-not-allowed;
+}
