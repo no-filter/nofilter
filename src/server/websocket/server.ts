@@ -1,42 +1,31 @@
 import { WebSocket, WebSocketServer } from "ws";
-import { Server as HttpServer } from "http";
-import { Connect } from "vite";
+import { IncomingMessage, Server as HttpServer } from "http";
 import { Duplex } from "stream";
-import { Room } from "./room";
-import { v4 } from "uuid";
-import IncomingMessage = Connect.IncomingMessage;
+import { Connection, GameServer } from "../lib/game-server";
+import { NoFilterServer } from "../lib/nofilter-server";
 
-export type Connection = {
+type WSSConnection = {
     socket: WebSocket;
-    room: Room;
+    roomId: string | null;
     user: string;
     displayName: string;
-    status: number | "ready" | "not ready";
 };
-const rooms = new Map<string, Room>();
 
-function addRoom(roomId: string | null): Room {
-    if (!roomId) roomId = v4();
-    if (!rooms.has(roomId)) rooms.set(roomId, new Room(roomId));
+export class NoFilterWebSocketServer extends WebSocketServer implements NoFilterServer {
+    gameServer = new GameServer();
 
-    console.log(
-        "room size",
-        [...rooms.values()].map((r) => r.id)
-    );
-    return rooms.get(roomId)!;
-}
+    constructor(server: HttpServer) {
+        super({ server });
+        this.on("connection", (wssConnection: WSSConnection, request) => {
+            this.connectUser(wssConnection.roomId, {
+                socket: wssConnection.socket,
+                user: wssConnection.user,
+                displayName: wssConnection.displayName
+            });
+        });
+        this.on("close", () => this.close());
+    }
 
-function removeUserFromRoom(connection: Connection) {
-    connection.room.removeUser(connection);
-    if (connection.room.isEmpty()) rooms.delete(connection.room.id);
-
-    console.log(
-        "room size",
-        [...rooms.values()].map((r) => r.id)
-    );
-}
-
-class WSS extends WebSocketServer {
     override handleUpgrade(
         request: InstanceType<typeof IncomingMessage>,
         socket: Duplex,
@@ -48,37 +37,27 @@ class WSS extends WebSocketServer {
     ) {
         const url = new URL(request.url!, `http://${request.headers.host}`);
 
-        const room = addRoom(url.searchParams.get("room"));
         const user = url.searchParams.get("user");
         const displayName = url.searchParams.get("displayName");
 
-        if (room && user && displayName) {
+        if (user && displayName) {
             super.handleUpgrade(request, socket, upgradeHead, (s, r) => {
-                const connection: Connection = {
+                const connection: WSSConnection = {
                     socket: s as unknown as WebSocket,
-                    room,
+                    roomId: url.searchParams.get("room"),
                     user,
-                    displayName,
-                    status: "not ready"
+                    displayName
                 };
                 callback(connection as unknown as WebSocket, r);
             });
         } else socket.end();
     }
-}
 
-export function createWebSocketServer(server: HttpServer) {
-    const roomUpdateInterval = setInterval(() => {
-        const now = Date.now();
-        for (const r of rooms.values()) r.update(now);
-    }, 120);
+    connectUser(roomId: string | null, connection: Omit<Connection, "room" | "status">) {
+        this.gameServer.addUserToRoom(roomId, connection);
+    }
 
-    const wss = new WSS({ server });
-    wss.on("connection", (connection: Connection, request) => {
-        connection.room.addUser(connection);
-        connection.socket.on("message", (data: string) => connection.room.onMessage(connection, JSON.parse(data)));
-        connection.socket.on("close", () => removeUserFromRoom(connection));
-    });
-    wss.on("close", () => clearInterval(roomUpdateInterval));
-    return wss;
+    close() {
+        this.gameServer.close();
+    }
 }

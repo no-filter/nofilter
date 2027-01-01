@@ -1,5 +1,5 @@
-import { ClientStatus, RoomClientMsg, RoomServerMsg, RoomStatus } from "../server/websocket/room";
-import { websocket } from "./websocket";
+import { ClientStatus, RoomClientMsg, RoomServerMsg, RoomStatus } from "../server/lib/room";
+import { ServerConnection } from "./server-connection";
 
 export class RoomConnection {
     roomId!: string;
@@ -8,9 +8,7 @@ export class RoomConnection {
 
     chosenOption: ClientStatus = "not ready";
 
-    constructor(roomInfo: RoomServerMsg & { type: "room-info" }) {
-        this.setRoomInfo(roomInfo);
-    }
+    constructor(public serverConnection: ServerConnection) {}
 
     setRoomInfo(roomInfo: RoomServerMsg & { type: "room-info" }) {
         if (this.status?.type != roomInfo.status.type) this.chosenOption = "not ready";
@@ -33,7 +31,7 @@ export class RoomConnection {
     }
 
     send(msg: RoomClientMsg) {
-        websocket._send(msg);
+        this.serverConnection._send(msg);
     }
 
     getHostPlayer() {
@@ -41,12 +39,12 @@ export class RoomConnection {
     }
 
     isHost() {
-        return websocket.user == this.getHostPlayer().user;
+        return this.serverConnection.user == this.getHostPlayer().user;
     }
 
     isMainCharacter() {
         if (this.status.type != "question") return undefined;
-        return this.status.mainCharacter.user == websocket.user;
+        return this.status.mainCharacter.user == this.serverConnection.user;
     }
 
     clickNextQuestion() {

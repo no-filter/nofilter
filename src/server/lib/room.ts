@@ -1,5 +1,5 @@
-import { Connection } from "./server";
 import questions from "../../../res/questions.json";
+import { Connection, GameServer } from "./game-server";
 
 export type RoomStatus =
     | {
@@ -34,13 +34,17 @@ export class Room {
     users = new Map<string, Connection>();
     status: RoomStatus = { type: "start-screen" };
 
-    constructor(public id: string) {}
+    constructor(
+        public id: string,
+        public gameServer: GameServer
+    ) {}
 
     update(now: number) {
         if (this.status.type == "question" && this.status.resultTime <= now) this.showResults();
     }
 
-    onMessage(user: Connection, msg: RoomClientMsg) {
+    onMessage(user: Connection, data: string) {
+        const msg: RoomClientMsg = JSON.parse(data);
         const type = msg.type;
         switch (type) {
             case "press-continue":
@@ -102,6 +106,8 @@ export class Room {
 
     addUser(connection: Connection) {
         this.users.set(connection.user, connection);
+        connection.socket.on("message", (data: string) => this.onMessage(connection, data));
+        connection.socket.on("close", () => this.gameServer.removeUserFromRoom(connection));
         this.broadcastRoomInfo();
     }
 

@@ -1,9 +1,9 @@
 import * as http from "node:http";
 import { createHttpServer } from "./http/server";
-import { createWebSocketServer } from "./websocket/server";
+import { NoFilterWebSocketServer } from "./websocket/server";
 
 const httpServer = http.createServer(createHttpServer());
-createWebSocketServer(httpServer);
+new NoFilterWebSocketServer(httpServer);
 
 const PORT = 3000;
 

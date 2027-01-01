@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { websocket } from "../lib/websocket";
+import { serverConnection } from "../main";
 
-const room = websocket.room;
+const room = serverConnection.room;
 </script>
 
 <template>
-    <div>Profile: {{ websocket.displayName }}</div>
+    <div>Profile: {{ serverConnection.displayName }}</div>
 </template>
