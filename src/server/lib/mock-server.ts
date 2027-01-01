@@ -6,7 +6,7 @@ export class MockServer implements NoFilterServer {
     gameServer = new GameServer();
 
     connectUser(roomId: string | null, connection: Omit<Connection, "room" | "status">) {
-        if (connection.user.length > 10) {
+        if (connection.profile.userId.length > 10) {
             this.gameServer.addUserToRoom(roomId, connection);
             new NPCConnection(this).connectNPC();
             new NPCConnection(this).connectNPC();

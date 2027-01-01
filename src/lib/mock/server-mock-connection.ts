@@ -13,12 +13,7 @@ export class ServerMockConnection extends ServerConnection {
     setupSocket(): void {
         if (this.mockSocket) return;
         this.mockSocket = new MockSocket((msg) => this._onMessage(msg));
-
-        this.server.connectUser("0", {
-            socket: this.mockSocket,
-            user: this.user,
-            displayName: this.displayName
-        });
+        this.server.connectUser("0", { socket: this.mockSocket, profile: this.profile });
     }
 
     _send(data: RoomClientMsg) {

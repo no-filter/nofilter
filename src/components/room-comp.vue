@@ -5,7 +5,6 @@ import QuestionScreen from "./question-screen.vue";
 import { Icon } from "@iconify/vue";
 import StartScreen from "./start-screen.vue";
 import { useRoute } from "vue-router";
-import { serverConnection } from "../main";
 
 const { room } = defineProps<{ room: RoomConnection }>();
 const route = useRoute();
@@ -43,7 +42,7 @@ function getRoomLink() {
                 />{{ typeof u.status == "number" ? u.status : "" }}</span
             >
             {{ u.displayName }} {{ room.getHostPlayer().user == u.user ? "(Host)" : "" }}
-            {{ serverConnection.user == u.user ? "(Du)" : "" }}
+            {{ room.serverConnection.profile.userId == u.user ? "(Du)" : "" }}
         </div>
     </div>
 

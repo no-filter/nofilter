@@ -39,12 +39,12 @@ export class RoomConnection {
     }
 
     isHost() {
-        return this.serverConnection.user == this.getHostPlayer().user;
+        return this.serverConnection.profile.userId == this.getHostPlayer().user;
     }
 
     isMainCharacter() {
         if (this.status.type != "question") return undefined;
-        return this.status.mainCharacter.user == this.serverConnection.user;
+        return this.status.mainCharacter.user == this.serverConnection.profile.userId;
     }
 
     clickNextQuestion() {

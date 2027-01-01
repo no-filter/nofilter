@@ -4,10 +4,7 @@ import App from "./app.vue";
 import { createRouter, createWebHistory } from "vue-router";
 import HomePage from "./pages/home-page.vue";
 import ProfileSettings from "./pages/profile-settings.vue";
-import { WebSocketConnection } from "./lib/websocket-connection";
-import { ServerConnection } from "./lib/server-connection";
-import { ServerMockConnection } from "./lib/mock/server-mock-connection";
-import { MockServer } from "./server/lib/mock-server";
+import { Storage } from "./lib/profile/storage";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -18,11 +15,7 @@ const router = createRouter({
     ]
 });
 
-const isMockServer = true;
-export const serverConnection: ServerConnection = isMockServer
-    ? new ServerMockConnection(new MockServer())
-    : new WebSocketConnection("localhost", 3000);
-
+export const storage = new Storage();
 (async () => {
     createApp(App).use(router).mount("#app");
 })();

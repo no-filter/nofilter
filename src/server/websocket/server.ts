@@ -3,12 +3,12 @@ import { IncomingMessage, Server as HttpServer } from "http";
 import { Duplex } from "stream";
 import { Connection, GameServer } from "../lib/game-server";
 import { NoFilterServer } from "../lib/nofilter-server";
+import { Profile } from "../../lib/profile/storage";
 
 type WSSConnection = {
     socket: WebSocket;
     roomId: string | null;
-    user: string;
-    displayName: string;
+    profile: Profile;
 };
 
 export class NoFilterWebSocketServer extends WebSocketServer implements NoFilterServer {
@@ -19,8 +19,7 @@ export class NoFilterWebSocketServer extends WebSocketServer implements NoFilter
         this.on("connection", (wssConnection: WSSConnection, request) => {
             this.connectUser(wssConnection.roomId, {
                 socket: wssConnection.socket,
-                user: wssConnection.user,
-                displayName: wssConnection.displayName
+                profile: wssConnection.profile
             });
         });
         this.on("close", () => this.close());
@@ -37,16 +36,16 @@ export class NoFilterWebSocketServer extends WebSocketServer implements NoFilter
     ) {
         const url = new URL(request.url!, `http://${request.headers.host}`);
 
-        const user = url.searchParams.get("user");
+        const userId = url.searchParams.get("user");
         const displayName = url.searchParams.get("displayName");
+        const sex = url.searchParams.get("sex");
 
-        if (user && displayName) {
+        if (userId && displayName && sex && ["male", "female", "-"].includes(sex)) {
             super.handleUpgrade(request, socket, upgradeHead, (s, r) => {
                 const connection: WSSConnection = {
                     socket: s as unknown as WebSocket,
                     roomId: url.searchParams.get("room"),
-                    user,
-                    displayName
+                    profile: { userId, displayName, sex: sex as Profile["sex"] }
                 };
                 callback(connection as unknown as WebSocket, r);
             });

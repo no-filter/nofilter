@@ -1,19 +1,18 @@
 import { RoomConnection } from "./room-connection";
 import { reactive, ref } from "vue";
 import { RoomClientMsg, RoomServerMsg } from "../server/lib/room";
+import { Profile } from "./profile/storage";
 
 export abstract class ServerConnection {
     room?: RoomConnection;
     hasRoom = ref(this.room != undefined);
 
     roomId!: string;
-    user!: string;
-    displayName!: string;
+    profile!: Profile;
 
-    connect(roomId: string, user: string, displayName: string) {
+    connect(roomId: string, profile: Profile) {
         this.roomId = roomId;
-        this.user = user;
-        this.displayName = displayName;
+        this.profile = profile;
 
         this.setupSocket();
     }

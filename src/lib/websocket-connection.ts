@@ -14,7 +14,7 @@ export class WebSocketConnection extends ServerConnection {
     setupSocket(): void {
         if (this.socket) return;
         this.socket = new WebSocket(
-            `ws://${this.ip}:${this.port}?room=${this.roomId}&user=${this.user}&displayName=${this.displayName}`
+            `ws://${this.ip}:${this.port}?room=${this.roomId}&userId=${this.profile.userId}&displayName=${this.profile.displayName}&sex=${this.profile.sex}`
         );
 
         this.socket.onopen = () => {

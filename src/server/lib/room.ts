@@ -48,20 +48,20 @@ export class Room {
         const type = msg.type;
         switch (type) {
             case "press-continue":
-                if (user.user != this.getHostPlayer().user) break;
+                if (user.profile.userId != this.getHostPlayer().profile.userId) break;
                 this.newQuestion();
                 break;
             case "choose-option":
                 this.setAnswer(user, msg);
                 break;
             case "skip-question":
-                if (user.user != this.getHostPlayer().user) break;
+                if (user.profile.userId != this.getHostPlayer().profile.userId) break;
                 if (this.status.type == "question") this.showResults();
                 break;
             default:
                 new Error(type satisfies never);
         }
-        console.log(user.displayName, msg);
+        console.log(user.profile.userId, msg);
     }
 
     newQuestion() {
@@ -69,15 +69,15 @@ export class Room {
         const mainCharacter = [...this.users.values()][Math.floor(Math.random() * this.users.size)];
         const q = { ...questions[Math.floor(Math.random() * questions.length)] };
 
-        const otherPlayers = [...this.users.values()].filter((u) => u.user != mainCharacter.user);
+        const otherPlayers = [...this.users.values()].filter((u) => u.profile.userId != mainCharacter.profile.userId);
         const guessingPlayer = otherPlayers[Math.floor(Math.random() * otherPlayers.length)];
-        q.question = q.question.replaceAll(/{GUESSING_PLAYER}/g, guessingPlayer.displayName);
+        q.question = q.question.replaceAll(/{GUESSING_PLAYER}/g, guessingPlayer.profile.displayName);
 
         this.status = {
             type: "question",
             question: q.question,
             options: q.options,
-            mainCharacter: { user: mainCharacter.user, displayName: mainCharacter.displayName },
+            mainCharacter: { user: mainCharacter.profile.userId, displayName: mainCharacter.profile.displayName },
             resultTime: Date.now() + 50 * 1000
         };
         this.broadcastRoomInfo();
@@ -91,7 +91,9 @@ export class Room {
 
     showResults() {
         const currentStatus = this.status as RoomStatus & { type: "question" };
-        const currentMainCharacter = [...this.users.values()].find((u) => u.user == currentStatus.mainCharacter.user);
+        const currentMainCharacter = [...this.users.values()].find(
+            (u) => u.profile.userId == currentStatus.mainCharacter.user
+        );
         this.status = {
             type: "result-screen",
             question: currentStatus.question,
@@ -105,14 +107,14 @@ export class Room {
     }
 
     addUser(connection: Connection) {
-        this.users.set(connection.user, connection);
+        this.users.set(connection.profile.userId, connection);
         connection.socket.on("message", (data: string) => this.onMessage(connection, data));
         connection.socket.on("close", () => this.gameServer.removeUserFromRoom(connection));
         this.broadcastRoomInfo();
     }
 
     removeUser(connection: Connection) {
-        this.users.delete(connection.user);
+        this.users.delete(connection.profile.userId);
         this.broadcastRoomInfo();
     }
 
@@ -122,8 +124,8 @@ export class Room {
 
     broadcastRoomInfo(showResults: true = false as true) {
         const userList = [...this.users.values()].map((u) => ({
-            user: u.user,
-            displayName: u.displayName,
+            user: u.profile.userId,
+            displayName: u.profile.displayName,
             status: showResults ? u.status : u.status === "not ready" ? "not ready" : "ready"
         }));
         console.log("users", userList);
@@ -146,7 +148,7 @@ export class Room {
 
     sendOthers(user: Connection, msg: RoomServerMsg) {
         this.sendGroup(
-            [...this.users.values()].filter((u) => u.user != user.user),
+            [...this.users.values()].filter((u) => u.profile.userId != user.profile.userId),
             msg
         );
     }

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { serverConnection } from "../main";
+import { RoomConnection } from "../lib/room-connection";
+import { storage } from "../main";
 
-const room = serverConnection.room;
+const { room } = defineProps<{ room: RoomConnection }>();
 </script>
 
 <template>
-    <div>Profile: {{ serverConnection.displayName }}</div>
+    <div>Profile: {{ room.serverConnection.profile.displayName }}</div>
+    <button @click="() => storage.clear()">Clear Profile</button>
 </template>

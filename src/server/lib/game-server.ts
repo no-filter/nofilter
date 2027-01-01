@@ -1,5 +1,6 @@
 import { v4 } from "uuid";
 import { Room } from "./room";
+import { Profile } from "../../lib/profile/storage";
 
 export type Connection = {
     socket: {
@@ -7,8 +8,7 @@ export type Connection = {
         on: (event: "message" | "close", listener: (data: string) => void) => void;
     };
     room: Room;
-    user: string;
-    displayName: string;
+    profile: Profile;
     status: number | "ready" | "not ready";
 };
 

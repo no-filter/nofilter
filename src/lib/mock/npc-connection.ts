@@ -10,12 +10,12 @@ export class NPCConnection extends ServerMockConnection {
         super(server);
 
         this.roomId = "0";
-        this.user = "" + NPCConnection.counter++;
-        this.displayName = "NPC_" + this.user;
+        const userId = NPCConnection.counter++;
+        this.profile = { userId: "" + userId, displayName: "NPC_" + userId, sex: "-" };
     }
 
     connectNPC() {
-        this.connect(this.roomId, this.user, this.displayName);
+        this.connect(this.roomId, this.profile);
     }
 
     override createRoomConnection(): RoomConnection {
