@@ -1,5 +1,6 @@
 import questions from "../../../res/questions.json";
 import { Connection, GameServer } from "./game-server";
+import { Profile } from "../../lib/profile/storage";
 
 export type RoomStatus =
     | {
@@ -22,7 +23,10 @@ export type RoomStatus =
 export type ClientStatus = number | "ready" | "not ready";
 
 export type RoomClientMsg =
-    { type: "press-continue" } | { type: "choose-option"; option: number } | { type: "skip-question" };
+    | { type: "press-continue" }
+    | { type: "choose-option"; option: number }
+    | { type: "skip-question" }
+    | { type: "update-profile"; profile: Profile };
 export type RoomServerMsg = {
     type: "room-info";
     users: { user: string; displayName: string; status: ClientStatus }[];
@@ -57,6 +61,11 @@ export class Room {
             case "skip-question":
                 if (user.profile.userId != this.getHostPlayer().profile.userId) break;
                 if (this.status.type == "question") this.showResults();
+                break;
+            case "update-profile":
+                if (user.profile.userId != msg.profile.userId) break;
+                this.users.get(user.profile.userId)!.profile = msg.profile;
+                this.broadcastRoomInfo();
                 break;
             default:
                 new Error(type satisfies never);

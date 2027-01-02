@@ -1,5 +1,6 @@
 import { ClientStatus, RoomClientMsg, RoomServerMsg, RoomStatus } from "../server/lib/room";
 import { ServerConnection } from "./server-connection";
+import { Profile } from "./profile/storage";
 
 export class RoomConnection {
     roomId!: string;
@@ -58,5 +59,9 @@ export class RoomConnection {
 
     skipQuestion() {
         this.send({ type: "skip-question" });
+    }
+
+    updateProfile(profile: Profile) {
+        this.send({ type: "update-profile", profile });
     }
 }

@@ -28,7 +28,7 @@ export class Storage {
     }
 
     private getProp(propName: string, defaultValue: string) {
-        let value = useRoute().query[propName];
+        let value = useRoute()?.query[propName];
         if (!value || typeof value != "string") value = this.get(propName);
         if (!value) value = defaultValue;
         this.set(propName, value);

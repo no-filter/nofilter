@@ -2,6 +2,7 @@ import { RoomConnection } from "./room-connection";
 import { reactive, ref } from "vue";
 import { RoomClientMsg, RoomServerMsg } from "../server/lib/room";
 import { Profile } from "./profile/storage";
+import { storage } from "../main";
 
 export abstract class ServerConnection {
     room?: RoomConnection;
@@ -12,9 +13,15 @@ export abstract class ServerConnection {
 
     connect(roomId: string, profile: Profile) {
         this.roomId = roomId;
-        this.profile = profile;
+        this.setProfile(profile);
 
         this.setupSocket();
+    }
+
+    setProfile(profile: Profile) {
+        this.profile = profile;
+        this.room?.updateProfile(profile);
+        storage.store(profile);
     }
 
     abstract setupSocket(): void;
