@@ -14,8 +14,11 @@ onBeforeRouteLeave(() => {
 
 function clearProfile() {
     storage.clear();
-    room.serverConnection.setProfile(storage.load());
-    newProfile.value = room.serverConnection.profile;
+    window.location.reload();
+}
+
+function updateDisplayName(value: string) {
+    if (value.trim() !== "") newProfile.value.displayName = value;
 }
 </script>
 
@@ -23,7 +26,11 @@ function clearProfile() {
     <h1>Profile</h1>
 
     <label>Name</label>
-    <input type="text" v-model="newProfile.displayName" />
+    <input
+        type="text"
+        :value="newProfile.displayName"
+        @input="(e) => updateDisplayName((e.target as HTMLInputElement).value)"
+    />
 
     <hr />
 
